@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { USUARIOS, setUsuario } from './api';
+import { MODO_DEMO, USUARIOS, setUsuario } from './api';
 import { Dashboard } from './pages/Dashboard';
 import { Clientes } from './pages/Clientes';
 import { Captacion } from './pages/Captacion';
@@ -64,6 +64,12 @@ export function App() {
         </div>
       </aside>
       <main className="content">
+        {MODO_DEMO && (
+          <div className="banner demo">
+            Modo demostración: los microservicios se ejecutan dentro de su navegador con datos de ejemplo. Al recargar la página
+            los datos vuelven al estado inicial. Use el selector de la barra lateral para cambiar de rol.
+          </div>
+        )}
         <h1>{actual.nombre}</h1>
         {/* key fuerza recarga de datos al cambiar de rol */}
         <Componente key={usuarioIdx} />

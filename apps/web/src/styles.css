@@ -375,6 +375,13 @@ pre {
   color: var(--bad);
 }
 
+.banner.demo {
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+
 .empty {
   color: var(--muted);
   margin: 4px 0;

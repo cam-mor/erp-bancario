@@ -31,7 +31,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Modo demo (GitHub Pages): el backend corre dentro del navegador. */
+export const MODO_DEMO = import.meta.env.VITE_DEMO === 'true';
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (MODO_DEMO) {
+    const { demoRequest } = await import('./demo/backend');
+    const r = await demoRequest(method, path, body, { role: usuarioActual.rol, actor: usuarioActual.actor });
+    const data = r.data as { error?: { message?: string } } | undefined;
+    if (r.status >= 400) throw new ApiError(data?.error?.message ?? `Error ${r.status}`, r.status);
+    return r.data as T;
+  }
   const res = await fetch(`/api${path}`, {
     method,
     headers: {
