@@ -5,6 +5,9 @@ Implementa un **Core Banking transaccional** (captación y colocación) y los do
 gestión financiera y auditoría como **microservicios independientes**, cada uno construido con **Clean Architecture**
 e integrados mediante **servicios REST y eventos transaccionales**.
 
+> **Demo en vivo:** https://cam-mor.github.io/erp-bancario/ — modo demostración publicado en GitHub Pages
+> (ver [Despliegue](#despliegue-en-github-pages)).
+
 > Stack: Node.js 22 · TypeScript · Express 5 · React 18 + Vite · Docker · Kubernetes (EKS) · Terraform (AWS) · GitHub Actions
 
 ---
@@ -121,6 +124,15 @@ gerente, director financiero, oficial de riesgos, auditor, admin TI); el API Gat
 docker compose up --build    # portal en http://localhost:3000, gateway en :8080
 GATEWAY_URL=http://localhost:8080 npm run seed
 ```
+
+### Despliegue en GitHub Pages
+
+Cada push a `main` ejecuta `.github/workflows/pages.yml`, que publica el portal en
+https://cam-mor.github.io/erp-bancario/. GitHub Pages solo sirve archivos estáticos, así que el portal se compila
+en **modo demo** (`VITE_DEMO=true`): `apps/web/src/demo/backend.ts` ejecuta en el navegador **las mismas capas de
+dominio y casos de uso** de cada microservicio, cambiando solo los adaptadores de infraestructura (gateways en
+proceso, bus de eventos en memoria, mismo RBAC del API Gateway). Los datos de ejemplo se cargan al abrir la página
+y se reinician al recargarla.
 
 ### Pruebas
 
