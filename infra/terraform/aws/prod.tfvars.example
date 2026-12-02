@@ -1,0 +1,4 @@
+environment         = "prod"
+region              = "us-east-1"
+dr_backup_vault_arn = "arn:aws:backup:us-west-2:111111111111:backup-vault:erp-bancario-dr"
+backup_role_arn     = "arn:aws:iam::111111111111:role/erp-bancario-backup"

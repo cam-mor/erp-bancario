@@ -1,0 +1,66 @@
+# Microservicio captacion: Deployment + Service + HorizontalPodAutoscaler
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: captacion
+  namespace: erp-bancario
+  labels: { app: captacion, app.kubernetes.io/part-of: erp-bancario }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: captacion }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: captacion }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: captacion } }
+      containers:
+        - name: captacion
+          image: ${ECR_REGISTRY}/erp-bancario/captacion:${IMAGE_TAG}
+          ports: [{ containerPort: 3002 }]
+          env:
+            - { name: PORT, value: "3002" }
+          envFrom:
+            - configMapRef: { name: erp-endpoints }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 3002 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 3002 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: captacion
+  namespace: erp-bancario
+spec:
+  selector: { app: captacion }
+  ports: [{ port: 3002, targetPort: 3002 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: captacion
+  namespace: erp-bancario
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: captacion }
+  minReplicas: 3
+  maxReplicas: 12
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

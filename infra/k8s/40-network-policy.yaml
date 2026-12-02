@@ -1,0 +1,15 @@
+# Zero-trust: solo el API Gateway recibe tráfico del Ingress; los servicios
+# de dominio solo aceptan tráfico desde dentro del namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: solo-trafico-interno
+  namespace: erp-bancario
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app, operator: NotIn, values: [api-gateway, web] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

@@ -1,0 +1,15 @@
+# Descubrimiento de servicios dentro del clúster (DNS interno de Kubernetes).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: erp-endpoints
+  namespace: erp-bancario
+data:
+  BROKER_URL: http://event-broker:3010
+  CLIENTES_URL: http://clientes:3001
+  CAPTACION_URL: http://captacion:3002
+  COLOCACION_URL: http://colocacion:3003
+  RIESGOS_URL: http://riesgos:3004
+  CONTABILIDAD_URL: http://contabilidad:3005
+  AUDITORIA_URL: http://auditoria:3006
+  SUBSCRIBERS: contabilidad=http://contabilidad:3005/events,auditoria=http://auditoria:3006/events,riesgos=http://riesgos:3004/events

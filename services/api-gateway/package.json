@@ -1,0 +1,19 @@
+{
+  "name": "@erp/api-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API Gateway: punto único de entrada, enrutamiento, rate limiting, correlación y control de acceso por rol",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@erp/shared": "1.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "tsx": "^4.19.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@erp/event-broker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Broker de eventos del prototipo (emula Amazon MSK / EventBridge): pub/sub HTTP con reintentos",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@erp/shared": "1.0.0",
+    "express": "^5.1.0",
+    "tsx": "^4.19.2"
+  }
+}

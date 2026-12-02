@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+.git
+.github
+.claude
+docs
+infra/terraform
+infra/k8s
+*.pdf
+*.log

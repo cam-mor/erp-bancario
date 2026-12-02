@@ -1,0 +1,66 @@
+# Microservicio auditoria: Deployment + Service + HorizontalPodAutoscaler
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auditoria
+  namespace: erp-bancario
+  labels: { app: auditoria, app.kubernetes.io/part-of: erp-bancario }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: auditoria }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app: auditoria }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: auditoria } }
+      containers:
+        - name: auditoria
+          image: ${ECR_REGISTRY}/erp-bancario/auditoria:${IMAGE_TAG}
+          ports: [{ containerPort: 3006 }]
+          env:
+            - { name: PORT, value: "3006" }
+          envFrom:
+            - configMapRef: { name: erp-endpoints }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: 3006 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 3006 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auditoria
+  namespace: erp-bancario
+spec:
+  selector: { app: auditoria }
+  ports: [{ port: 3006, targetPort: 3006 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: auditoria
+  namespace: erp-bancario
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: auditoria }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }

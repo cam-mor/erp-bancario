@@ -1,0 +1,77 @@
+# Despliegue local completo del ERP Bancario (equivalente al clúster EKS).
+# Uso: docker compose up --build   → http://localhost:3000
+x-service: &service
+  build:
+    context: .
+    dockerfile: infra/docker/service.Dockerfile
+  restart: unless-stopped
+  networks: [backend]
+
+services:
+  event-broker:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: event-broker } }
+    environment:
+      PORT: 3010
+      SUBSCRIBERS: contabilidad=http://contabilidad:3005/events,auditoria=http://auditoria:3006/events,riesgos=http://riesgos:3004/events
+
+  clientes:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: clientes } }
+    environment: { PORT: 3001, BROKER_URL: http://event-broker:3010, RIESGOS_URL: http://riesgos:3004 }
+
+  captacion:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: captacion } }
+    environment: { PORT: 3002, BROKER_URL: http://event-broker:3010, CLIENTES_URL: http://clientes:3001 }
+
+  colocacion:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: colocacion } }
+    environment:
+      PORT: 3003
+      BROKER_URL: http://event-broker:3010
+      CLIENTES_URL: http://clientes:3001
+      CAPTACION_URL: http://captacion:3002
+      RIESGOS_URL: http://riesgos:3004
+
+  riesgos:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: riesgos } }
+    environment: { PORT: 3004 }
+
+  contabilidad:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: contabilidad } }
+    environment: { PORT: 3005 }
+
+  auditoria:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: auditoria } }
+    environment: { PORT: 3006 }
+
+  api-gateway:
+    <<: *service
+    build: { context: ., dockerfile: infra/docker/service.Dockerfile, args: { SERVICE: api-gateway } }
+    environment:
+      PORT: 8080
+      CLIENTES_URL: http://clientes:3001
+      CAPTACION_URL: http://captacion:3002
+      COLOCACION_URL: http://colocacion:3003
+      RIESGOS_URL: http://riesgos:3004
+      CONTABILIDAD_URL: http://contabilidad:3005
+      AUDITORIA_URL: http://auditoria:3006
+      BROKER_URL: http://event-broker:3010
+    ports: ["8080:8080"]
+    networks: [backend, frontend]
+
+  web:
+    build: { context: ., dockerfile: infra/docker/web.Dockerfile }
+    restart: unless-stopped
+    depends_on: [api-gateway]
+    ports: ["3000:80"]
+    networks: [frontend]
+
+networks:
+  backend: {}
+  frontend: {}

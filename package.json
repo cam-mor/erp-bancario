@@ -1,0 +1,30 @@
+{
+  "name": "erp-bancario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototipo de ERP Bancario Integral Cloud Native basado en Clean Architecture y microservicios",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -c auto -n broker,clientes,captacion,colocacion,riesgos,contab,auditoria,gateway,web \"npm run dev -w @erp/event-broker\" \"npm run dev -w @erp/clientes\" \"npm run dev -w @erp/captacion\" \"npm run dev -w @erp/colocacion\" \"npm run dev -w @erp/riesgos\" \"npm run dev -w @erp/contabilidad\" \"npm run dev -w @erp/auditoria\" \"npm run dev -w @erp/api-gateway\" \"npm run dev -w @erp/web\"",
+    "dev:backend": "concurrently -k -c auto -n broker,clientes,captacion,colocacion,riesgos,contab,auditoria,gateway \"npm run dev -w @erp/event-broker\" \"npm run dev -w @erp/clientes\" \"npm run dev -w @erp/captacion\" \"npm run dev -w @erp/colocacion\" \"npm run dev -w @erp/riesgos\" \"npm run dev -w @erp/contabilidad\" \"npm run dev -w @erp/auditoria\" \"npm run dev -w @erp/api-gateway\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build:web": "npm run build -w @erp/web",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

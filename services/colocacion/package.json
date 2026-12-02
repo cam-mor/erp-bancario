@@ -1,0 +1,18 @@
+{
+  "name": "@erp/colocacion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Microservicio Colocación (Core Banking): créditos hipotecarios, vehiculares, educativos y de libre inversión (UC-006 a UC-009)",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@erp/shared": "1.0.0",
+    "express": "^5.1.0",
+    "tsx": "^4.19.2"
+  }
+}
