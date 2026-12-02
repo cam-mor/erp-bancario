@@ -35,7 +35,8 @@ export class ApiError extends Error {
 export const MODO_DEMO = import.meta.env.VITE_DEMO === 'true';
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  if (MODO_DEMO) {
+  // Condición literal para que Vite elimine el backend demo del build normal.
+  if (import.meta.env.VITE_DEMO === 'true') {
     const { demoRequest } = await import('./demo/backend');
     const r = await demoRequest(method, path, body, { role: usuarioActual.rol, actor: usuarioActual.actor });
     const data = r.data as { error?: { message?: string } } | undefined;
