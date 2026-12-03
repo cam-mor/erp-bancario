@@ -5,7 +5,7 @@ import type { GeneradorId } from './ports';
 
 const SOURCE = 'captacion';
 
-/** UC-004 Constituir CDT, fondeado desde una cuenta del cliente. */
+/** UC-004 Constituir CDT desde una cuenta del cliente. */
 export class ConstituirCdt {
   constructor(
     private readonly cdts: CdtRepository,
