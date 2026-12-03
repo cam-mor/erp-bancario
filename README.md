@@ -194,7 +194,7 @@ Ver [docs/arquitectura.md](docs/arquitectura.md) para el detalle de decisiones y
 
 ## Alcance del prototipo
 
-- La persistencia es **en memoria** (adaptadores intercambiables): al reiniciar los servicios se pierden los datos; ejecute `npm run seed` de nuevo.
+- La persistencia es **en memoria** (adaptadores intercambiables): al reiniciar los servicios se pierden los datos; ejecute `npm run seed` de nuevo para garantizar el funcionamiento.
 - La autenticación se simula con el encabezado `x-role`; en producción se reemplaza por OIDC (Amazon Cognito / IdP corporativo) con JWT validado en el gateway.
 - Terraform y los manifiestos de Kubernetes son la **arquitectura objetivo** en AWS; no se aplican en este prototipo.
 - Las listas restrictivas, tasas y el plan de cuentas son datos ficticios / simplificados con fines académicos.
